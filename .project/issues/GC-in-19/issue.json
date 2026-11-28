@@ -1,0 +1,15 @@
+{
+  "id": "GC-in-19",
+  "title": "[T26] Roadmap 9: Swahili scaffold: typed en/sw dictionary and t() helper for common UI strings",
+  "type": "task",
+  "status": "todo",
+  "priority": "medium",
+  "assignee": "jb.d.nika@gmail.com",
+  "labels": [
+    "loop",
+    "skip-docs"
+  ],
+  "parent": null,
+  "created": "2026-11-28T18:17:25.571Z",
+  "updated": "2026-11-28T18:17:25.571Z"
+}

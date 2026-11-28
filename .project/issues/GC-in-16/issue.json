@@ -1,0 +1,15 @@
+{
+  "id": "GC-in-16",
+  "title": "[T23] Roadmap 4: instrument search ranking helper (exact symbol > symbol prefix > name word prefix > substring) wired into SearchDialog",
+  "type": "task",
+  "status": "todo",
+  "priority": "medium",
+  "assignee": "jb.d.nika@gmail.com",
+  "labels": [
+    "loop",
+    "skip-docs"
+  ],
+  "parent": null,
+  "created": "2026-11-28T18:17:25.564Z",
+  "updated": "2026-11-28T18:17:25.564Z"
+}
