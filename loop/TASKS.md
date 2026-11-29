@@ -19,7 +19,7 @@
 - [x] T22 | Roadmap 5: chart type switch candlestick / line / area on the stock page | helper that maps candles to each type, tested; choice kept in component state | risk:low max-files:6
 - [x] T23 | Roadmap 4: instrument search ranking helper (exact symbol > symbol prefix > name word prefix > substring) wired into SearchDialog | pure function + tests; SearchDialog uses it; no network change | risk:low max-files:5
 - [x] T24 | Roadmap 6: demo order engine as pure functions: market and limit fills against a price, average cost, derived P&L, whole-share quantities | src/lib/demo-orders.ts + tests; no DB, no network; every output labelled demo/simulated | risk:low max-files:4
-- [ ] T25 | Roadmap 7: wallet receipt and statement formatter (KES, Africa/Nairobi dates, receipt number) | pure functions + tests; not wired to M-Pesa data yet | risk:low max-files:4
+- [x] T25 | Roadmap 7: wallet receipt and statement formatter (KES, Africa/Nairobi dates, receipt number) | pure functions + tests; not wired to M-Pesa data yet | risk:low max-files:4
 - [ ] T26 | Roadmap 9: Swahili scaffold: typed en/sw dictionary and t() helper for common UI strings | tests assert both languages have identical keys; not yet applied across screens | risk:low max-files:5
 - [ ] T27 | Roadmap 3: design token contrast test: compute WCAG contrast for light/dark tokens in the CSS and fail below AA for text pairs | test only, reports offending pairs | risk:low max-files:4
 - [ ] T30 | Roadmap 4: multiple watchlists persisted per user | needs a migration and RLS | risk:high
