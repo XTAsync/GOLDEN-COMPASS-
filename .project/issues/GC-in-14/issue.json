@@ -2,7 +2,7 @@
   "id": "GC-in-14",
   "title": "[T21] Roadmap 5: chart accessibility: visually hidden data table + aria summary for CandlestickChart",
   "type": "task",
-  "status": "todo",
+  "status": "review",
   "priority": "medium",
   "assignee": "jb.d.nika@gmail.com",
   "labels": [
@@ -11,5 +11,5 @@
   ],
   "parent": null,
   "created": "2026-11-28T18:17:25.559Z",
-  "updated": "2026-11-28T18:17:25.559Z"
+  "updated": "2026-11-29T05:15:29.439Z"
 }

@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import type { ClientBar, CandleRange } from "@/lib/candles-client";
 import { CANDLE_RANGES } from "@/lib/candles-client";
+import { formatBarDate, summarizeCandles } from "@/lib/chart-a11y";
 import {
   buildIndicatorData,
   INDICATOR_KEYS,
@@ -44,6 +45,7 @@ export function CandlestickChart({
   volumeHeight = 56,
 }: Props) {
   const clipId = useId();
+  const tableId = useId();
   const [hover, setHover] = useState<number | null>(null);
   const [on, setOn] = useState<IndicatorToggles>(NO_INDICATORS);
   const ind = useMemo(
@@ -196,6 +198,8 @@ export function CandlestickChart({
   }
 
   const { y, vy, min, max } = scales;
+  const intraday = range === "1D" || range === "1W";
+  const summary = summarizeCandles(bars, currency, range, intraday);
   const cxOf = (i: number) => i * slot + slot / 2;
   const SUB_H = 64;
   const OVERLAY_COLORS: Record<string, string> = {
@@ -228,7 +232,8 @@ export function CandlestickChart({
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Candlestick chart, ${range} timeframe`}
+        aria-label={summary}
+        aria-describedby={tableId}
         onMouseMove={onMove}
         onMouseLeave={() => setHover(null)}
         onTouchStart={onMove}
@@ -324,6 +329,30 @@ export function CandlestickChart({
           </g>
         )}
       </svg>
+
+      <table id={tableId} className="sr-only">
+        <caption>{summary}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Open</th>
+            <th scope="col">High</th>
+            <th scope="col">Low</th>
+            <th scope="col">Close</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bars.map((b, i) => (
+            <tr key={`${b.t}-${i}`}>
+              <th scope="row">{formatBarDate(b.t, intraday)}</th>
+              <td>{fmt(b.o)}</td>
+              <td>{fmt(b.h)}</td>
+              <td>{fmt(b.l)}</td>
+              <td>{fmt(b.c)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
       {/* Volume histogram */}
       <svg
