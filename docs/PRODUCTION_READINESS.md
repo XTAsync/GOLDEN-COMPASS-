@@ -102,7 +102,7 @@ Date: 2026-10-25. Repo: XTAsync/thegolden-compass @ 534c988. Method: static revi
 - [ ] Set `MPESA_CALLBACK_SECRET` (random, >= 24 chars) in the host env BEFORE enabling live M-Pesa; without it all callbacks are rejected (unless `MPESA_ENV=sandbox`).
 - [x] Net payout rounding: decided 2026-11-28 to round the FEE UP (owner's choice). Already how the database works: `quote_withdrawal` only accepts whole-shilling amounts and sets `fee = ceil(amount * pct / 100)`, so net is always whole (tested as E7 in `supabase/tests/pr2_launch_controls.sql`); the `Math.floor` in `withdraw-approve.ts` is a harmless no-op.
 - [x] P1 (2026-11-28): durable rate limiting (`rate_limit_hit`, migration `20261128090000`, per-user and per-IP on withdraw/STK); server-side audited KYC review (`admin_review_kyc`, migration `20261128100000`, browser roles can no longer write `audit_logs`); stray publish workflow removed; `.env.example` present and `.env` untracked.
-- [ ] Apply migrations `20261128090000` and `20261128100000` to golden-compass-prod (owner), then re-run the KYC review screen once.
+- [x] Migrations `20261128090000` and `20261128100000` applied to golden-compass-prod on 2026-11-28 (owner approved; verified: browser roles cannot insert audit_logs or read rate_limit_hits, rate_limit_hit not executable by authenticated). Still to do once: click through the KYC review screen as an admin.
 - [x] Vitest + `test`/`typecheck` scripts (126+ unit tests) and SQL tests for money paths and RLS (`supabase/tests/`).
 - [ ] Work through roadmap checkpoints 1–10
 - [ ] Final verification pass (lint, typecheck, tests, build, Supabase advisors)

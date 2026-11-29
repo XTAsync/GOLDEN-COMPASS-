@@ -1,0 +1,15 @@
+{
+  "id": "GC-in-17",
+  "title": "[T24] Roadmap 6: demo order engine as pure functions: market and limit fills against a price, average cost, derived P&L, whole-share quantities",
+  "type": "task",
+  "status": "review",
+  "priority": "medium",
+  "assignee": "jb.d.nika@gmail.com",
+  "labels": [
+    "loop",
+    "skip-docs"
+  ],
+  "parent": null,
+  "created": "2026-11-28T18:17:25.566Z",
+  "updated": "2026-11-29T12:21:32.668Z"
+}

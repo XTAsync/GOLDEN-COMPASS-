@@ -1,0 +1,15 @@
+{
+  "id": "GC-in-20",
+  "title": "[T27] Roadmap 3: design token contrast test: compute WCAG contrast for light/dark tokens in the CSS and fail below AA for text pairs",
+  "type": "task",
+  "status": "review",
+  "priority": "medium",
+  "assignee": "jb.d.nika@gmail.com",
+  "labels": [
+    "loop",
+    "skip-docs"
+  ],
+  "parent": null,
+  "created": "2026-11-28T18:17:25.573Z",
+  "updated": "2026-11-29T17:18:57.276Z"
+}

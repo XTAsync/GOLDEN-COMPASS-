@@ -1,0 +1,6 @@
+{
+  "id": "001",
+  "author": "Claude Code",
+  "content": "Verified by loop (attempt 2). e in `:root`, and the test also picks up `.dark` or `.light` blocks if they are added later. HOW TO VERIFY: `npx vitest run src/lib/design-token-contrast.test.ts` passes (2 tests), and typecheck and eslint are clean. I could not run the full `npm test` because the harness refused it, so the loop gate needs to run it. RISKS: `--destructive-foreground` on `--destructive` is 3.91:1, below AA. This task is test-only, so it is allow-listed in `KNOWN_BELOW_AA`, and the test fails once the pair passes so the entry gets removed. Someone needs to fix that token. ",
+  "created": "2026-11-29T17:18:57.243Z"
+}

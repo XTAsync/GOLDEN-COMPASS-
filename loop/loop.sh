@@ -112,6 +112,11 @@ $line
 $(git diff --cached --stat)
 $(git diff --cached | head -c 60000)"
   timeout 900 "$CLAUDE_BIN" -p "$vprompt" --max-turns 10 --allowedTools "Read,Grep,Glob" > "$rd/verifier.out" 2>&1
+  if grep -qiE "hit your .*limit|usage limit|rate limit|overloaded" "$rd/verifier.out" 2>/dev/null; then
+    git reset -q; git reset -q --hard "$base"; git clean -fdq -- . "${EXCL[@]}"; echo $((att-1)) > "$att_file"
+    trk start "$id" "$title" "$crit" >/dev/null
+    stop "Claude usage/rate limit hit during review ($(head -c 120 "$rd/verifier.out" | tr '\n' ' ')). Attempt not counted; rerun after the reset." 5
+  fi
   if ! tail -n 5 "$rd/verifier.out" | grep -q '^VERDICT: PASS'; then
     git reset -q; fail "verifier rejected: $(grep -m3 -E '^- ' "$rd/verifier.out" | tr '\n' ' ')" verifier; continue
   fi

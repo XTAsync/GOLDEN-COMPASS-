@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { searchSymbols, type SymbolEntry } from "@/lib/symbols";
+import { SYMBOLS, type SymbolEntry } from "@/lib/symbols";
+import { rankSymbols } from "@/lib/search-rank";
 import type { WatchlistItem } from "@/components/Watchlist";
 import { Search, Star } from "lucide-react";
 
@@ -42,7 +43,7 @@ export function SearchDialog({ open, onClose, watchlist, onAdd, onRemove, onPick
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const results = useMemo(() => searchSymbols(query), [query]);
+  const results = useMemo(() => rankSymbols(SYMBOLS, query), [query]);
   const watched = useMemo(() => {
     const m = new Map<string, string>();
     for (const w of watchlist) m.set(`${w.symbol.toUpperCase()}|${w.exchange}`, w.id);

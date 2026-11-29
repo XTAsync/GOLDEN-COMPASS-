@@ -1,0 +1,6 @@
+{
+  "id": "001",
+  "author": "Claude Code",
+  "content": "Verified by loop (attempt 1). ex.js`, though all 6 tests passed. I did not try the switch in a browser. WHAT CHANGED: new `src/lib/chart-type.ts` (maps candles to candle/line/area series, price extent, polyline/area points) with `chart-type.test.ts`; `CandlestickChart.tsx` gets a type switch (state kept in the component) and draws line/area from closes. HOW TO VERIFY: `npx vitest run src/lib/chart-type.test.ts`, then open a stock page and tap Candles/Line/Area. RISKS: Full `npm test` was not run. Indicator overlays and the crosshair are unchanged but untested visually on line/area. ",
+  "created": "2026-11-29T05:17:48.188Z"
+}

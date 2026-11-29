@@ -1,0 +1,15 @@
+{
+  "id": "GC-in-21",
+  "title": "[T30] Roadmap 4: multiple watchlists persisted per user",
+  "type": "task",
+  "status": "todo",
+  "priority": "medium",
+  "assignee": "jb.d.nika@gmail.com",
+  "labels": [
+    "loop",
+    "needs-human"
+  ],
+  "parent": null,
+  "created": "2026-11-28T18:17:25.574Z",
+  "updated": "2026-11-28T18:17:25.574Z"
+}

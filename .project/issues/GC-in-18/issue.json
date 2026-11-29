@@ -1,0 +1,15 @@
+{
+  "id": "GC-in-18",
+  "title": "[T25] Roadmap 7: wallet receipt and statement formatter (KES, Africa/Nairobi dates, receipt number)",
+  "type": "task",
+  "status": "review",
+  "priority": "medium",
+  "assignee": "jb.d.nika@gmail.com",
+  "labels": [
+    "loop",
+    "skip-docs"
+  ],
+  "parent": null,
+  "created": "2026-11-28T18:17:25.567Z",
+  "updated": "2026-11-29T12:24:18.795Z"
+}

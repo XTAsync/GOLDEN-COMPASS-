@@ -1,0 +1,6 @@
+{
+  "id": "001",
+  "author": "Claude Code",
+  "content": "Verified by loop (attempt 1). WHAT CHANGED: Added `src/lib/i18n/` with a typed en/sw dictionary (23 common UI strings), a `t(key, locale, params)` helper that falls back to English, then to the key, and tests. No screens use it yet. HOW TO VERIFY: `npx vitest run src/lib/i18n` gives 6/6 passing, including the check that en and sw have identical keys. `npm run typecheck` and eslint on `src/lib/i18n` are clean. RISKS: I could not run the full `npm test` (it needed approval), so I ran only the new test file. The Swahili strings need a native-speaker review. ",
+  "created": "2026-11-29T17:14:27.220Z"
+}

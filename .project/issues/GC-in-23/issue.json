@@ -1,0 +1,15 @@
+{
+  "id": "GC-in-23",
+  "title": "[T32] Roadmap 7: savings goals and delayed unlocking",
+  "type": "task",
+  "status": "todo",
+  "priority": "medium",
+  "assignee": "jb.d.nika@gmail.com",
+  "labels": [
+    "loop",
+    "needs-human"
+  ],
+  "parent": null,
+  "created": "2026-11-28T18:17:25.577Z",
+  "updated": "2026-11-28T18:17:25.577Z"
+}

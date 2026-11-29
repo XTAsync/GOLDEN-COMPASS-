@@ -1,0 +1,15 @@
+{
+  "id": "GC-in-24",
+  "title": "[T33] Roadmap 9: resumable KYC, export and delete account",
+  "type": "task",
+  "status": "todo",
+  "priority": "medium",
+  "assignee": "jb.d.nika@gmail.com",
+  "labels": [
+    "loop",
+    "needs-human"
+  ],
+  "parent": null,
+  "created": "2026-11-28T18:17:25.578Z",
+  "updated": "2026-11-28T18:17:25.578Z"
+}
