@@ -2,7 +2,7 @@
   "id": "GC-in-15",
   "title": "[T22] Roadmap 5: chart type switch candlestick / line / area on the stock page",
   "type": "task",
-  "status": "todo",
+  "status": "review",
   "priority": "medium",
   "assignee": "jb.d.nika@gmail.com",
   "labels": [
@@ -11,5 +11,5 @@
   ],
   "parent": null,
   "created": "2026-11-28T18:17:25.563Z",
-  "updated": "2026-11-28T18:17:25.563Z"
+  "updated": "2026-11-29T05:17:48.228Z"
 }

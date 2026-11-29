@@ -3,6 +3,15 @@ import type { ClientBar, CandleRange } from "@/lib/candles-client";
 import { CANDLE_RANGES } from "@/lib/candles-client";
 import { formatBarDate, summarizeCandles } from "@/lib/chart-a11y";
 import {
+  CHART_TYPES,
+  CHART_TYPE_LABELS,
+  mapCandlesToChartType,
+  pointsToArea,
+  pointsToPolyline,
+  priceExtent,
+  type ChartType,
+} from "@/lib/chart-type";
+import {
   buildIndicatorData,
   INDICATOR_KEYS,
   INDICATOR_LABELS,
@@ -48,6 +57,7 @@ export function CandlestickChart({
   const tableId = useId();
   const [hover, setHover] = useState<number | null>(null);
   const [on, setOn] = useState<IndicatorToggles>(NO_INDICATORS);
+  const [chartType, setChartType] = useState<ChartType>("candlestick");
   const ind = useMemo(
     () =>
       buildIndicatorData(
@@ -63,8 +73,7 @@ export function CandlestickChart({
 
   const scales = useMemo(() => {
     if (bars.length < 2) return null;
-    const max = Math.max(...bars.map((b) => b.h));
-    const min = Math.min(...bars.map((b) => b.l));
+    const { min, max } = priceExtent(bars, chartType);
     const range_ = max - min || 1;
     const maxVol = Math.max(...bars.map((b) => b.v), 1);
     return {
@@ -74,7 +83,7 @@ export function CandlestickChart({
       y: (v: number) => H - ((v - min) / range_) * (H * 0.9) - H * 0.05,
       vy: (v: number) => VH - (v / maxVol) * (VH - 4),
     };
-  }, [bars, H, VH]);
+  }, [bars, H, VH, chartType]);
 
   const slot = bars.length ? W / bars.length : W;
   const bodyW = Math.max(1.4, Math.min(slot * 0.62, 14));
@@ -123,6 +132,31 @@ export function CandlestickChart({
           }}
         >
           {r}
+        </button>
+      ))}
+    </div>
+  );
+
+  const typeSwitch = (
+    <div role="group" aria-label="Chart type" className="flex gap-2" style={{ marginBottom: 12 }}>
+      {CHART_TYPES.map((t) => (
+        <button
+          key={t}
+          type="button"
+          onClick={() => setChartType(t)}
+          aria-pressed={t === chartType}
+          style={{
+            flex: 1,
+            padding: "6px 10px",
+            borderRadius: 999,
+            fontSize: 11,
+            cursor: "pointer",
+            border: `1px solid ${t === chartType ? `${GOLD}0.55)` : `${GOLD}0.18)`}`,
+            background: t === chartType ? "var(--gold-soft)" : "transparent",
+            color: t === chartType ? "var(--text-1)" : "var(--text-2)",
+          }}
+        >
+          {CHART_TYPE_LABELS[t]}
         </button>
       ))}
     </div>
@@ -200,6 +234,7 @@ export function CandlestickChart({
   const { y, vy, min, max } = scales;
   const intraday = range === "1D" || range === "1W";
   const summary = summarizeCandles(bars, currency, range, intraday);
+  const series = mapCandlesToChartType(bars, chartType);
   const cxOf = (i: number) => i * slot + slot / 2;
   const SUB_H = 64;
   const OVERLAY_COLORS: Record<string, string> = {
@@ -224,6 +259,7 @@ export function CandlestickChart({
   return (
     <div className="relative w-full">
       {pills}
+      {typeSwitch}
       {toggles}
 
       <svg
@@ -264,35 +300,54 @@ export function CandlestickChart({
         })}
 
         <g clipPath={`url(#${clipId})`}>
-          {bars.map((c, i) => {
-            const cx = cxOf(i);
-            const up = c.c >= c.o;
-            const color = up ? GAIN : LOSS;
-            const top = y(Math.max(c.o, c.c));
-            const bottom = y(Math.min(c.o, c.c));
-            return (
-              <g key={`${c.t}-${i}`}>
-                <line
-                  x1={cx}
-                  x2={cx}
-                  y1={y(c.h)}
-                  y2={y(c.l)}
-                  stroke={color}
-                  strokeWidth="1"
-                  opacity="0.75"
+          {series.type !== "candlestick" && (
+            <>
+              {series.type === "area" && (
+                <polygon
+                  points={pointsToArea(series.points, cxOf, y, H)}
+                  fill="rgba(201,168,76,0.18)"
+                  stroke="none"
                 />
-                <rect
-                  x={cx - bodyW / 2}
-                  y={top}
-                  width={bodyW}
-                  height={Math.max(1, bottom - top)}
-                  fill={up ? "rgba(120,200,140,0.55)" : "rgba(220,120,120,0.55)"}
-                  stroke={color}
-                  strokeWidth="0.8"
-                />
-              </g>
-            );
-          })}
+              )}
+              <polyline
+                points={pointsToPolyline(series.points, cxOf, y)}
+                fill="none"
+                stroke={`${GOLD}0.95)`}
+                strokeWidth="1.8"
+                vectorEffect="non-scaling-stroke"
+              />
+            </>
+          )}
+          {series.type === "candlestick" &&
+            bars.map((c, i) => {
+              const cx = cxOf(i);
+              const up = c.c >= c.o;
+              const color = up ? GAIN : LOSS;
+              const top = y(Math.max(c.o, c.c));
+              const bottom = y(Math.min(c.o, c.c));
+              return (
+                <g key={`${c.t}-${i}`}>
+                  <line
+                    x1={cx}
+                    x2={cx}
+                    y1={y(c.h)}
+                    y2={y(c.l)}
+                    stroke={color}
+                    strokeWidth="1"
+                    opacity="0.75"
+                  />
+                  <rect
+                    x={cx - bodyW / 2}
+                    y={top}
+                    width={bodyW}
+                    height={Math.max(1, bottom - top)}
+                    fill={up ? "rgba(120,200,140,0.55)" : "rgba(220,120,120,0.55)"}
+                    stroke={color}
+                    strokeWidth="0.8"
+                  />
+                </g>
+              );
+            })}
           {ind.overlays.map((o) =>
             seriesToSegments(o.series, cxOf, y).map((pts, n) => (
               <polyline
