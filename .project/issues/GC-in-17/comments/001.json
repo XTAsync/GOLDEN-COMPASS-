@@ -1,0 +1,6 @@
+{
+  "id": "001",
+  "author": "Claude Code",
+  "content": "Verified by loop (attempt 1). whole-share market and limit fills, weighted average cost, realised and unrealised P&L, and no overselling. Every result carries the label \"Demo / simulated\". HOW TO VERIFY: `npx vitest run src/lib/demo-orders.test.ts` passes 12 tests. `npm run typecheck` is clean and eslint is clean on both files. I did not run the full `npm test` because the command needed approval. RISKS: No DB, network or UI, so low risk. Limit orders fill at the market price, which gives price improvement. P&L is rounded to cents using JS Numbers, as with the rest of the demo code. ",
+  "created": "2026-11-29T12:21:32.629Z"
+}
