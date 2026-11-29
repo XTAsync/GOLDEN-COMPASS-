@@ -1,6 +1,15 @@
 import { useId, useMemo, useState } from "react";
 import type { ClientBar, CandleRange } from "@/lib/candles-client";
 import { CANDLE_RANGES } from "@/lib/candles-client";
+import {
+  buildIndicatorData,
+  INDICATOR_KEYS,
+  INDICATOR_LABELS,
+  maxAbs,
+  NO_INDICATORS,
+  seriesToSegments,
+  type IndicatorToggles,
+} from "@/lib/indicator-panel";
 
 interface Props {
   bars: ClientBar[];
@@ -36,6 +45,15 @@ export function CandlestickChart({
 }: Props) {
   const clipId = useId();
   const [hover, setHover] = useState<number | null>(null);
+  const [on, setOn] = useState<IndicatorToggles>(NO_INDICATORS);
+  const ind = useMemo(
+    () =>
+      buildIndicatorData(
+        bars.map((b) => b.c),
+        on,
+      ),
+    [bars, on],
+  );
 
   const W = 640;
   const H = height;
@@ -108,6 +126,36 @@ export function CandlestickChart({
     </div>
   );
 
+  const toggles = (
+    <div
+      role="group"
+      aria-label="Chart indicators"
+      className="flex flex-wrap gap-2"
+      style={{ marginBottom: 12 }}
+    >
+      {INDICATOR_KEYS.map((k) => (
+        <button
+          key={k}
+          type="button"
+          onClick={() => setOn((p) => ({ ...p, [k]: !p[k] }))}
+          aria-pressed={on[k]}
+          aria-label={`${on[k] ? "Hide" : "Show"} ${INDICATOR_LABELS[k]}`}
+          style={{
+            padding: "6px 10px",
+            borderRadius: 999,
+            fontSize: 11,
+            cursor: "pointer",
+            border: `1px solid ${on[k] ? `${GOLD}0.55)` : `${GOLD}0.18)`}`,
+            background: on[k] ? "var(--gold-soft)" : "transparent",
+            color: on[k] ? "var(--text-1)" : "var(--text-2)",
+          }}
+        >
+          {INDICATOR_LABELS[k]}
+        </button>
+      ))}
+    </div>
+  );
+
   if (loading) {
     return (
       <div>
@@ -149,10 +197,30 @@ export function CandlestickChart({
 
   const { y, vy, min, max } = scales;
   const cxOf = (i: number) => i * slot + slot / 2;
+  const SUB_H = 64;
+  const OVERLAY_COLORS: Record<string, string> = {
+    sma20: "#6fb3ff",
+    ema20: "#e0a85a",
+    "bb-upper": `${GOLD}0.8)`,
+    "bb-middle": `${GOLD}0.45)`,
+    "bb-lower": `${GOLD}0.8)`,
+  };
+  const macdMax = ind.macd ? maxAbs(ind.macd.macd, ind.macd.signal, ind.macd.histogram) : 1;
+  const macdY = (v: number) => SUB_H / 2 - (v / macdMax) * (SUB_H / 2 - 4);
+  const rsiY = (v: number) => SUB_H - 4 - (v / 100) * (SUB_H - 8);
+  const subSvgProps = {
+    width: "100%",
+    height: SUB_H,
+    viewBox: `0 0 ${W} ${SUB_H}`,
+    preserveAspectRatio: "none" as const,
+    role: "img" as const,
+    style: { display: "block", marginTop: 8 },
+  };
 
   return (
     <div className="relative w-full">
       {pills}
+      {toggles}
 
       <svg
         width="100%"
@@ -220,6 +288,19 @@ export function CandlestickChart({
               </g>
             );
           })}
+          {ind.overlays.map((o) =>
+            seriesToSegments(o.series, cxOf, y).map((pts, n) => (
+              <polyline
+                key={`${o.id}-${n}`}
+                points={pts}
+                fill="none"
+                stroke={OVERLAY_COLORS[o.id]}
+                strokeWidth="1.4"
+                strokeDasharray={o.id === "bb-middle" ? "3 3" : undefined}
+                vectorEffect="non-scaling-stroke"
+              />
+            )),
+          )}
         </g>
 
         {active && hover != null && (
@@ -285,6 +366,70 @@ export function CandlestickChart({
           />
         )}
       </svg>
+
+      {ind.rsi && (
+        <svg {...subSvgProps} aria-label="RSI 14 sub-panel, scale 0 to 100">
+          {[30, 70].map((lv) => (
+            <line
+              key={lv}
+              x1="0"
+              x2={W}
+              y1={rsiY(lv)}
+              y2={rsiY(lv)}
+              stroke={`${GOLD}0.25)`}
+              strokeDasharray="4 6"
+            />
+          ))}
+          {seriesToSegments(ind.rsi, cxOf, rsiY).map((pts, n) => (
+            <polyline
+              key={n}
+              points={pts}
+              fill="none"
+              stroke="#b58cff"
+              strokeWidth="1.4"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+      )}
+
+      {ind.macd && (
+        <svg {...subSvgProps} aria-label="MACD 12,26,9 sub-panel">
+          <line x1="0" x2={W} y1={SUB_H / 2} y2={SUB_H / 2} stroke={`${GOLD}0.2)`} />
+          {ind.macd.histogram.map((v, i) =>
+            v === null ? null : (
+              <rect
+                key={i}
+                x={cxOf(i) - bodyW / 2}
+                y={Math.min(macdY(v), SUB_H / 2)}
+                width={bodyW}
+                height={Math.max(1, Math.abs(macdY(v) - SUB_H / 2))}
+                fill={v >= 0 ? "rgba(120,200,140,0.45)" : "rgba(220,120,120,0.45)"}
+              />
+            ),
+          )}
+          {seriesToSegments(ind.macd.macd, cxOf, macdY).map((pts, n) => (
+            <polyline
+              key={`m${n}`}
+              points={pts}
+              fill="none"
+              stroke="#6fb3ff"
+              strokeWidth="1.4"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          {seriesToSegments(ind.macd.signal, cxOf, macdY).map((pts, n) => (
+            <polyline
+              key={`s${n}`}
+              points={pts}
+              fill="none"
+              stroke="#e0a85a"
+              strokeWidth="1.4"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+      )}
 
       {/* Crosshair tooltip / axis readout */}
       <div

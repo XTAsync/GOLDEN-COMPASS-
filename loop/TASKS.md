@@ -14,7 +14,7 @@
 - [x] T12 | Deposit race: store mpesa_checkout_id before STK push; reconciliation job for stuck processing/pending rows | money flow | risk:high
 - [x] T13 | Decide net payout rounding (Math.floor leaves up to KES 0.99 unpaid) | product decision | risk:high
 - [x] T14 | P2: untrack .env, add .env.example; delete stray npm-publish workflow | protected paths | risk:high
-- [ ] T20 | Roadmap 5: indicator panel on the stock chart: toggle SMA/EMA/Bollinger overlays and RSI/MACD sub-panels using src/lib/indicators.ts | pure data-prep helper with unit tests; controls have aria labels; no new dependency; no change to quote or order code | risk:low max-files:6
+- [x] T20 | Roadmap 5: indicator panel on the stock chart: toggle SMA/EMA/Bollinger overlays and RSI/MACD sub-panels using src/lib/indicators.ts | pure data-prep helper with unit tests; controls have aria labels; no new dependency; no change to quote or order code | risk:low max-files:6
 - [ ] T21 | Roadmap 5: chart accessibility: visually hidden data table + aria summary for CandlestickChart | table lists date/open/high/low/close, summary sentence tested | risk:low max-files:4
 - [ ] T22 | Roadmap 5: chart type switch candlestick / line / area on the stock page | helper that maps candles to each type, tested; choice kept in component state | risk:low max-files:6
 - [ ] T23 | Roadmap 4: instrument search ranking helper (exact symbol > symbol prefix > name word prefix > substring) wired into SearchDialog | pure function + tests; SearchDialog uses it; no network change | risk:low max-files:5

@@ -1,0 +1,6 @@
+{
+  "id": "002",
+  "author": "Claude Code",
+  "content": "Verified by loop (attempt 1). riesToSegments`, `maxAbs`), with tests. `CandlestickChart.tsx` now has an indicator toggle group (SMA, EMA, Bollinger overlays; RSI and MACD sub-panels). Each toggle button has an aria-label and aria-pressed. HOW TO VERIFY: Typecheck and eslint on the 3 changed files are clean. The indicator-panel and indicators test files pass (32 tests). I couldn't run the full `npm test`, because it needed approval, so it has not been run. RISKS: Low. No quote or order code touched. Overlays use the existing price scale, so Bollinger bands can clip at the chart edge. ",
+  "created": "2026-11-29T05:13:06.935Z"
+}
