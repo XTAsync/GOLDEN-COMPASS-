@@ -1,5 +1,7 @@
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocale } from "@/hooks/useLocale";
+import { isLocale } from "@/lib/i18n";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useAccountSummary } from "@/hooks/useAccountSummary";
 import {
@@ -79,6 +81,7 @@ function AccountCentre() {
   const { isAdmin } = useUserRole();
   const s = useAccountSummary();
   const navigate = useNavigate();
+  const { locale, setLocale, t } = useLocale();
   if (loading) return null;
   if (!user) return <Navigate to="/login" />;
 
@@ -87,8 +90,29 @@ function AccountCentre() {
   return (
     <div className="page page-narrow enter">
       <header>
-        <h1 className="t-title">Settings</h1>
+        <h1 className="t-title">{t("nav.settings")}</h1>
       </header>
+
+      <label className="surface rounded-2xl p-4 flex items-center justify-between gap-4">
+        <span className="tx-1" style={{ fontSize: 14 }}>
+          {t("settings.language")}
+        </span>
+        <select
+          value={locale}
+          onChange={(e) => isLocale(e.target.value) && setLocale(e.target.value)}
+          className="tx-1"
+          style={{
+            background: "var(--ink-3)",
+            border: "1px solid var(--hairline-strong)",
+            borderRadius: 8,
+            padding: "6px 10px",
+            fontSize: 14,
+          }}
+        >
+          <option value="en">English</option>
+          <option value="sw">Kiswahili</option>
+        </select>
+      </label>
 
       <div className="surface-raised rounded-2xl p-5 flex items-center gap-4">
         <div

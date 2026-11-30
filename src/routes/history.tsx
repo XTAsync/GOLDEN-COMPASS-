@@ -3,7 +3,9 @@ import { sentence } from "@/lib/sentence";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { ScrollText } from "lucide-react";
+import { ScrollText, Download } from "lucide-react";
+import { formatKes } from "@/lib/wallet-receipt";
+import { rowReceipt, statementCsv } from "@/lib/history-rows";
 
 export const Route = createFileRoute("/history")({
   head: () => ({
@@ -37,9 +39,17 @@ interface TxRow {
   investment_pools: { name: string } | null;
 }
 
-const KES = (n: number) =>
-  "KES " +
-  Number(n).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const KES = (n: number) => formatKes(Number(n));
+
+function downloadStatement(rows: TxRow[]) {
+  const blob = new Blob([statementCsv(rows)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "golden-compass-statement.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 const STATUS_COLOR: Record<string, string> = {
   pending: "var(--warn)",
@@ -82,6 +92,16 @@ function HistoryPage() {
     <div className="page page-narrow enter">
       <header>
         <h1 className="t-title">Transaction History</h1>
+        {txs.some((t) => t.status === "confirmed") && (
+          <button
+            type="button"
+            onClick={() => downloadStatement(txs)}
+            className="inline-flex items-center gap-2 mt-3 tx-2"
+            style={{ fontSize: 13 }}
+          >
+            <Download size={14} /> Download statement (CSV)
+          </button>
+        )}
       </header>
 
       {loading ? (
@@ -110,6 +130,7 @@ function HistoryPage() {
                   ? "→ Investment"
                   : "↑ Withdrawal";
             const isCredit = tx.type === "deposit";
+            const receipt = rowReceipt(tx);
             const color = STATUS_COLOR[tx.status ?? "pending"] ?? "var(--gold)";
             return (
               <div key={tx.id} className="surface rounded-xl p-4">
@@ -125,8 +146,13 @@ function HistoryPage() {
                       )}
                     </p>
                     <p className="tx-3 mt-1" style={{ fontSize: 12 }}>
-                      {tx.created_at ? new Date(tx.created_at).toLocaleString("en-KE") : ""}
+                      {receipt?.date ?? ""}
                     </p>
+                    {receipt && (
+                      <p className="tx-3 mt-1" style={{ fontSize: 11 }}>
+                        Receipt {receipt.receiptNumber}
+                      </p>
+                    )}
                     {tx.mpesa_reference && (
                       <p className="tx-2 mt-1" style={{ fontSize: 12 }}>
                         REF: {tx.mpesa_reference}

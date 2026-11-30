@@ -8,6 +8,7 @@ import { useCandles, type CandleRange } from "@/lib/candles-client";
 import { fetchQuote, type ClientQuote } from "@/lib/quote-client";
 import { lookupSymbol } from "@/lib/symbols";
 import { Star } from "lucide-react";
+import { DemoOrderPanel } from "@/components/DemoOrderPanel";
 
 interface CompanyInfo {
   available: boolean;
@@ -177,6 +178,8 @@ function StockDetail() {
             unavailableReason={data?.unavailable_reason ?? null}
           />
         </div>
+
+        <DemoOrderPanel symbol={sym} price={quote?.price ?? null} currency={cur} />
 
         <div style={card}>
           <p className="tx-2" style={{ fontSize: 12, marginBottom: 12 }}>
