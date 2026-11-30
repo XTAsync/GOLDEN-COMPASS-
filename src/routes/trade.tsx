@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { OrderList, useOrders } from "@/components/OrderHistory";
-import { Watchlist, useWatchlist, type WatchlistItem } from "@/components/Watchlist";
+import { Watchlist, WatchlistTabs, useWatchlist, type WatchlistItem } from "@/components/Watchlist";
 import { SearchDialog, SearchButton, useSearchHotkey } from "@/components/SearchDialog";
 import { AlertModal, AlertsPanel, usePriceAlerts } from "@/components/PriceAlerts";
 import {
@@ -76,6 +76,11 @@ function TradePage() {
     loading: watchlistLoading,
     add: addToWatchlist,
     remove: removeFromWatchlist,
+    lists: watchlistLists,
+    activeList: activeWatchlist,
+    setActiveListId: setActiveWatchlist,
+    createList: createWatchlist,
+    deleteList: deleteWatchlist,
   } = useWatchlist(user?.id);
   const {
     alerts,
@@ -591,6 +596,13 @@ function TradePage() {
           <h2 className="tx-2" style={{ fontSize: 12 }}>
             Watchlist
           </h2>
+          <WatchlistTabs
+            lists={watchlistLists}
+            activeId={activeWatchlist?.id ?? null}
+            onSelect={setActiveWatchlist}
+            onCreate={createWatchlist}
+            onDelete={deleteWatchlist}
+          />
           <Watchlist
             items={watchlist}
             loading={watchlistLoading}

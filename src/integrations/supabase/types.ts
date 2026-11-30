@@ -760,12 +760,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      watchlist_lists: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_default: boolean;
+          name: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_default?: boolean;
+          name: string;
+          user_id: string;
+        };
+        Update: {
+          name?: string;
+        };
+        Relationships: [];
+      };
       watchlists: {
         Row: {
           added_at: string;
           company: string | null;
           exchange: string;
           id: string;
+          list_id: string;
           symbol: string;
           user_id: string;
         };
@@ -774,6 +795,7 @@ export type Database = {
           company?: string | null;
           exchange?: string;
           id?: string;
+          list_id?: string;
           symbol: string;
           user_id: string;
         };
@@ -782,6 +804,7 @@ export type Database = {
           company?: string | null;
           exchange?: string;
           id?: string;
+          list_id?: string;
           symbol?: string;
           user_id?: string;
         };
