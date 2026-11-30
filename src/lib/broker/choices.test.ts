@@ -36,6 +36,16 @@ describe("broker choices", () => {
     expect(list.find((b) => b.id === "genghis")?.available).toBe(false);
     expect(list.find((b) => b.id === "finnhub")).toBeUndefined();
   });
+  it("lists Capital.com and Exness as not yet selectable, after the usable brokers", () => {
+    const list = brokerChoices();
+    for (const id of ["capital_com", "exness"]) {
+      const b = list.find((x) => x.id === id);
+      expect(b?.available).toBe(false);
+      expect(b?.note).toBe("Coming soon");
+    }
+    const firstUnavailable = list.findIndex((b) => !b.available);
+    expect(list.slice(firstUnavailable).every((b) => !b.available)).toBe(true);
+  });
   it("names unknown ids as-is", () => {
     expect(brokerName("mystocks")).toBe("mystocks.africa");
     expect(brokerName("other")).toBe("other");

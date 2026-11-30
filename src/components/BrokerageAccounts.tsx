@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { DEFAULT_BROKER_ID, brokerChoices, brokerName } from "@/lib/broker/choices";
 
 export interface BrokerageAccount {
   id: string;
   account_id: string;
+  broker_id: string;
   label: string;
   is_default: boolean;
   created_at: string;
@@ -18,13 +20,25 @@ export function useBrokerageAccounts(userId?: string) {
 
   const refresh = useCallback(async () => {
     if (!userId) return;
-    const { data, error } = await supabase
+    const order = { ascending: false } as const;
+    let res = await supabase
       .from("brokerage_accounts")
-      .select("id, account_id, label, is_default, created_at")
-      .order("is_default", { ascending: false })
+      .select("id, account_id, broker_id, label, is_default, created_at")
+      .order("is_default", order)
       .order("created_at", { ascending: true });
-    if (!error) {
-      const rows = (data ?? []) as BrokerageAccount[];
+    if (res.error) {
+      // broker_id column not deployed yet: fall back so trading keeps working.
+      res = (await supabase
+        .from("brokerage_accounts")
+        .select("id, account_id, label, is_default, created_at")
+        .order("is_default", order)
+        .order("created_at", { ascending: true })) as unknown as typeof res;
+    }
+    if (!res.error) {
+      const rows = ((res.data ?? []) as Partial<BrokerageAccount>[]).map((r) => ({
+        ...r,
+        broker_id: r.broker_id ?? DEFAULT_BROKER_ID,
+      })) as BrokerageAccount[];
       setAccounts(rows);
       setSelectedId((prev) =>
         prev && rows.some((r) => r.id === prev) ? prev : (rows[0]?.id ?? null),
@@ -38,14 +52,21 @@ export function useBrokerageAccounts(userId?: string) {
   }, [refresh]);
 
   const link = useCallback(
-    async (accountId: string, label: string) => {
+    async (brokerId: string, accountId: string, label: string) => {
       if (!userId) return;
-      const { error } = await supabase.from("brokerage_accounts").insert({
+      const row = {
         user_id: userId,
         account_id: accountId.trim(),
         label: label.trim() || "Brokerage account",
         is_default: accounts.length === 0,
-      });
+      };
+      let { error } = await supabase
+        .from("brokerage_accounts")
+        .insert({ ...row, broker_id: brokerId });
+      if (error?.code === "42703" || error?.code === "PGRST204") {
+        // broker_id column not deployed yet: link without it.
+        ({ error } = await supabase.from("brokerage_accounts").insert(row));
+      }
       if (error) {
         toast.error(error.code === "23505" ? "That account is already linked" : error.message);
         return;
@@ -88,14 +109,17 @@ export function LinkAccountModal({
 }: {
   open: boolean;
   onClose: () => void;
-  onLink: (accountId: string, label: string) => Promise<void> | void;
+  onLink: (brokerId: string, accountId: string, label: string) => Promise<void> | void;
 }) {
+  const [brokerId, setBrokerId] = useState(DEFAULT_BROKER_ID);
   const [accountId, setAccountId] = useState("");
   const [label, setLabel] = useState("");
   const [saving, setSaving] = useState(false);
+  const choices = brokerChoices();
 
   useEffect(() => {
     if (!open) {
+      setBrokerId(DEFAULT_BROKER_ID);
       setAccountId("");
       setLabel("");
     }
@@ -110,7 +134,7 @@ export function LinkAccountModal({
     }
     setSaving(true);
     try {
-      await onLink(accountId, label);
+      await onLink(brokerId, accountId, label);
       onClose();
     } finally {
       setSaving(false);
@@ -146,7 +170,47 @@ export function LinkAccountModal({
         </div>
 
         <p className="tx-3" style={{ fontSize: 12, marginBottom: 16 }}>
-          Enter it once — we&apos;ll use it automatically for every future order.
+          Choose your broker, then enter your account once. We&apos;ll use it for every future
+          order.
+        </p>
+
+        <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
+          <legend style={labelStyle}>Broker</legend>
+          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Broker">
+            {choices.map((b) => {
+              const active = b.id === brokerId;
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  disabled={!b.available}
+                  onClick={() => setBrokerId(b.id)}
+                  className="flex items-center justify-between text-left"
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    border: `1px solid ${active ? "var(--gold)" : "var(--hairline-strong)"}`,
+                    background: active ? "var(--gold-soft)" : "var(--ink-3)",
+                    color: b.available ? "var(--text-1)" : "var(--text-3)",
+                    opacity: b.available ? 1 : 0.7,
+                    cursor: b.available ? "pointer" : "not-allowed",
+                    fontSize: 14,
+                  }}
+                >
+                  <span>{b.name}</span>
+                  <span className="tx-3" style={{ fontSize: 11 }}>
+                    {b.note}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+        <p className="tx-3" style={{ fontSize: 11, marginTop: 8, marginBottom: 16 }}>
+          For now orders are placed through Golden Compass&apos;s own broker setting. Your choice is
+          saved so your account is ready when per-broker trading arrives.
         </p>
 
         <label style={labelStyle} htmlFor="brokerage-account-id">
@@ -223,7 +287,7 @@ export function AccountChips({
               whiteSpace: "nowrap",
             }}
           >
-            {a.label} · {a.account_id}
+            {a.label} · {brokerName(a.broker_id)} · {a.account_id}
           </button>
         );
       })}
