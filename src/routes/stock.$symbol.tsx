@@ -58,7 +58,7 @@ function StockDetail() {
   const sym = symbol.toUpperCase();
   const exchange = exchangeParam ?? lookupSymbol(sym)?.exchange ?? "GLOBAL";
 
-  const { items: watchlist, add, remove } = useWatchlist(user?.id);
+  const { allItems: watchlist, add, remove } = useWatchlist(user?.id);
   const [quote, setQuote] = useState<ClientQuote | null>(null);
   const [range, setRange] = useState<CandleRange>("3M");
   const { data, bars, loading, error } = useCandles(sym, exchange, range, true);

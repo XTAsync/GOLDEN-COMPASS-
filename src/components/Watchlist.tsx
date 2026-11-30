@@ -11,19 +11,49 @@ export interface WatchlistItem {
   exchange: string;
   company: string | null;
   added_at: string;
+  list_id?: string;
+}
+
+export interface WatchlistList {
+  id: string;
+  name: string;
+  is_default: boolean;
 }
 
 export function useWatchlist(userId?: string) {
-  const [items, setItems] = useState<WatchlistItem[]>([]);
+  const [allItems, setAllItems] = useState<WatchlistItem[]>([]);
+  const [lists, setLists] = useState<WatchlistList[]>([]);
+  const [activeListId, setActiveListId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     if (!userId) return;
-    const { data, error } = await supabase
-      .from("watchlists")
-      .select("id, symbol, exchange, company, added_at")
-      .order("added_at", { ascending: false });
-    if (!error) setItems((data ?? []) as WatchlistItem[]);
+    const [itemsRes, listsRes] = await Promise.all([
+      supabase
+        .from("watchlists")
+        .select("id, symbol, exchange, company, added_at, list_id")
+        .order("added_at", { ascending: false }),
+      supabase
+        .from("watchlist_lists")
+        .select("id, name, is_default")
+        .order("created_at", { ascending: true }),
+    ]);
+    if (!itemsRes.error) setAllItems((itemsRes.data ?? []) as WatchlistItem[]);
+    // If the lists table is unavailable the page falls back to one flat list.
+    let found = listsRes.error ? [] : ((listsRes.data ?? []) as WatchlistList[]);
+    if (!listsRes.error && found.length === 0) {
+      // First visit: create the default list so the list tabs have something to show.
+      // A concurrent refresh may win the race; the unique index makes that harmless.
+      await supabase
+        .from("watchlist_lists")
+        .insert({ user_id: userId, name: "Watchlist", is_default: true });
+      const again = await supabase
+        .from("watchlist_lists")
+        .select("id, name, is_default")
+        .order("created_at", { ascending: true });
+      if (!again.error) found = (again.data ?? []) as WatchlistList[];
+    }
+    setLists(found);
     setLoading(false);
   }, [userId]);
 
@@ -31,20 +61,27 @@ export function useWatchlist(userId?: string) {
     void refresh();
   }, [refresh]);
 
+  const activeList =
+    lists.find((l) => l.id === activeListId) ?? lists.find((l) => l.is_default) ?? lists[0] ?? null;
+  const items = activeList ? allItems.filter((i) => i.list_id === activeList.id) : allItems;
+
   const add = useCallback(
     async (symbol: string, exchange: string) => {
       if (!userId) return;
-      const { error } = await supabase
-        .from("watchlists")
-        .insert({ user_id: userId, symbol: symbol.toUpperCase(), exchange });
+      const { error } = await supabase.from("watchlists").insert({
+        user_id: userId,
+        symbol: symbol.toUpperCase(),
+        exchange,
+        ...(activeList ? { list_id: activeList.id } : {}),
+      });
       if (error) {
-        toast.error(error.code === "23505" ? "Already on your watchlist" : error.message);
+        toast.error(error.code === "23505" ? "Already on this watchlist" : error.message);
         return;
       }
-      toast.success(`${symbol.toUpperCase()} added to watchlist`);
+      toast.success(`${symbol.toUpperCase()} added to ${activeList?.name ?? "watchlist"}`);
       await refresh();
     },
-    [userId, refresh],
+    [userId, activeList, refresh],
   );
 
   const remove = useCallback(
@@ -59,7 +96,54 @@ export function useWatchlist(userId?: string) {
     [refresh],
   );
 
-  return { items, loading, add, remove, refresh };
+  const createList = useCallback(
+    async (name: string) => {
+      if (!userId) return;
+      const clean = name.trim();
+      if (!clean) return;
+      const { data, error } = await supabase
+        .from("watchlist_lists")
+        .insert({ user_id: userId, name: clean })
+        .select("id")
+        .single();
+      if (error) {
+        toast.error(
+          error.code === "23505" ? "You already have a list with that name" : error.message,
+        );
+        return;
+      }
+      await refresh();
+      if (data) setActiveListId(data.id);
+    },
+    [userId, refresh],
+  );
+
+  const deleteList = useCallback(
+    async (id: string) => {
+      const { error } = await supabase.from("watchlist_lists").delete().eq("id", id);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      setActiveListId(null);
+      await refresh();
+    },
+    [refresh],
+  );
+
+  return {
+    items,
+    allItems,
+    lists,
+    activeList,
+    setActiveListId,
+    createList,
+    deleteList,
+    loading,
+    add,
+    remove,
+    refresh,
+  };
 }
 
 interface Props {
@@ -283,5 +367,84 @@ function QuickBtn({
     >
       {children}
     </button>
+  );
+}
+
+interface TabsProps {
+  lists: WatchlistList[];
+  activeId: string | null;
+  onSelect: (id: string) => void;
+  onCreate: (name: string) => void | Promise<void>;
+  onDelete: (id: string) => void | Promise<void>;
+}
+
+/** List switcher shown above the watchlist. Renders nothing until the lists have loaded. */
+export function WatchlistTabs({ lists, activeId, onSelect, onCreate, onDelete }: TabsProps) {
+  const [name, setName] = useState("");
+  if (lists.length === 0) return null;
+  const active = lists.find((l) => l.id === activeId);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Watchlists">
+        {lists.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            role="tab"
+            aria-selected={l.id === activeId}
+            onClick={() => onSelect(l.id)}
+            className={l.id === activeId ? "tx-1" : "tx-3"}
+            style={{
+              fontSize: 12,
+              padding: "4px 10px",
+              borderRadius: 999,
+              border: `1px solid ${l.id === activeId ? "var(--hairline-strong)" : "transparent"}`,
+            }}
+          >
+            {l.name}
+          </button>
+        ))}
+      </div>
+      <form
+        className="flex items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void onCreate(name);
+          setName("");
+        }}
+      >
+        <input
+          aria-label="New watchlist name"
+          placeholder="New list"
+          maxLength={40}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="tx-1"
+          style={{
+            background: "var(--ink-3)",
+            border: "1px solid var(--hairline-strong)",
+            borderRadius: 8,
+            padding: "4px 8px",
+            fontSize: 12,
+          }}
+        />
+        <button type="submit" className="tx-2" style={{ fontSize: 12 }} disabled={!name.trim()}>
+          Add list
+        </button>
+        {active && !active.is_default && (
+          <button
+            type="button"
+            className="tx-3"
+            style={{ fontSize: 12 }}
+            onClick={() => {
+              if (window.confirm(`Delete "${active.name}" and its symbols?`))
+                void onDelete(active.id);
+            }}
+          >
+            Delete list
+          </button>
+        )}
+      </form>
+    </div>
   );
 }
