@@ -40,7 +40,20 @@ export function useWatchlist(userId?: string) {
     ]);
     if (!itemsRes.error) setAllItems((itemsRes.data ?? []) as WatchlistItem[]);
     // If the lists table is unavailable the page falls back to one flat list.
-    setLists(listsRes.error ? [] : ((listsRes.data ?? []) as WatchlistList[]));
+    let found = listsRes.error ? [] : ((listsRes.data ?? []) as WatchlistList[]);
+    if (!listsRes.error && found.length === 0) {
+      // First visit: create the default list so the list tabs have something to show.
+      // A concurrent refresh may win the race; the unique index makes that harmless.
+      await supabase
+        .from("watchlist_lists")
+        .insert({ user_id: userId, name: "Watchlist", is_default: true });
+      const again = await supabase
+        .from("watchlist_lists")
+        .select("id, name, is_default")
+        .order("created_at", { ascending: true });
+      if (!again.error) found = (again.data ?? []) as WatchlistList[];
+    }
+    setLists(found);
     setLoading(false);
   }, [userId]);
 
