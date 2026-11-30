@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "@tanstack/react-router";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { LocaleProvider } from "@/hooks/useLocale";
 import { NotificationsProvider } from "@/hooks/useNotifications";
 import { BottomNav, Sidebar } from "@/components/BottomNav";
 import { Toaster } from "@/components/ui/sonner";
@@ -149,14 +150,16 @@ function RootComponent() {
   const [queryClient] = useState(() => new QueryClient());
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <NotificationsProvider>
-          <ErrorBoundary>
-            <AppShell />
-          </ErrorBoundary>
-          <Toaster position="top-center" theme="dark" richColors />
-        </NotificationsProvider>
-      </AuthProvider>
+      <LocaleProvider>
+        <AuthProvider>
+          <NotificationsProvider>
+            <ErrorBoundary>
+              <AppShell />
+            </ErrorBoundary>
+            <Toaster position="top-center" theme="dark" richColors />
+          </NotificationsProvider>
+        </AuthProvider>
+      </LocaleProvider>
     </QueryClientProvider>
   );
 }

@@ -15,6 +15,17 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
+import { useLocale } from "@/hooks/useLocale";
+import type { TranslationKey } from "@/lib/i18n";
+
+/** Labels that have a Swahili dictionary entry; others stay in English. */
+const NAV_KEYS: Record<string, TranslationKey> = {
+  Home: "nav.home",
+  Markets: "nav.markets",
+  Pools: "nav.pools",
+  Pocket: "nav.wallet",
+  "Account Centre": "nav.settings",
+};
 
 type Item = { to: string; Icon: LucideIcon; label: string };
 
@@ -69,6 +80,7 @@ function useActive() {
 
 export function BottomNav() {
   const isActive = useActive();
+  const { t } = useLocale();
   return (
     <nav className="bottom-nav" aria-label="Main">
       {TABS.map(({ to, Icon, label }) => (
@@ -79,7 +91,7 @@ export function BottomNav() {
           aria-current={isActive(to) ? "page" : undefined}
         >
           <Icon size={20} strokeWidth={1.5} />
-          {label}
+          {NAV_KEYS[label] ? t(NAV_KEYS[label]) : label}
         </Link>
       ))}
     </nav>
@@ -88,6 +100,7 @@ export function BottomNav() {
 
 export function Sidebar() {
   const isActive = useActive();
+  const { t } = useLocale();
   const { isAdmin } = useUserRole();
   const groups = isAdmin
     ? [
@@ -112,7 +125,7 @@ export function Sidebar() {
               aria-current={isActive(to) ? "page" : undefined}
             >
               <Icon size={18} strokeWidth={1.5} />
-              {label}
+              {NAV_KEYS[label] ? t(NAV_KEYS[label]) : label}
             </Link>
           ))}
         </div>
