@@ -118,6 +118,7 @@ export type Database = {
       brokerage_accounts: {
         Row: {
           account_id: string;
+          broker_id: string;
           created_at: string;
           id: string;
           is_default: boolean;
@@ -126,6 +127,7 @@ export type Database = {
         };
         Insert: {
           account_id: string;
+          broker_id?: string;
           created_at?: string;
           id?: string;
           is_default?: boolean;
@@ -134,6 +136,7 @@ export type Database = {
         };
         Update: {
           account_id?: string;
+          broker_id?: string;
           created_at?: string;
           id?: string;
           is_default?: boolean;

@@ -4,7 +4,7 @@
 // manifest entry + an adapter module — not new `if (broker === ...)` branches
 // scattered across call sites.
 
-export type BrokerType = "KE_stock" | "AF_stock" | "US_stock" | "GLOBAL_stock";
+export type BrokerType = "KE_stock" | "AF_stock" | "US_stock" | "GLOBAL_stock" | "GLOBAL_cfd";
 
 export interface BrokerManifest {
   /** Stable id used in app_config / order records. */
@@ -63,6 +63,28 @@ export const BROKER_MANIFESTS: BrokerManifest[] = [
     exchanges: ["NSE"],
     currency: "KES",
     api_key_env: "GENGHIS_API_KEY",
+    supports_orders: true,
+    simulated: false,
+    status: "planned",
+  },
+  // Global forex/CFD brokers. Listed so users can see what is coming; no adapter exists yet.
+  // Linking real accounts needs per-user encrypted credentials and a compliance review first.
+  {
+    id: "capital_com",
+    name: "Capital.com",
+    broker_type: "GLOBAL_cfd",
+    exchanges: ["GLOBAL"],
+    currency: "USD",
+    supports_orders: true,
+    simulated: false,
+    status: "planned",
+  },
+  {
+    id: "exness",
+    name: "Exness",
+    broker_type: "GLOBAL_cfd",
+    exchanges: ["GLOBAL"],
+    currency: "USD",
     supports_orders: true,
     simulated: false,
     status: "planned",
