@@ -115,6 +115,64 @@ export type Database = {
         };
         Relationships: [];
       };
+      demo_orders: {
+        Row: {
+          created_at: string;
+          exchange: string;
+          fill_price: number;
+          id: string;
+          limit_price: number | null;
+          order_type: string;
+          quantity: number;
+          side: string;
+          symbol: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          exchange?: string;
+          fill_price: number;
+          id?: string;
+          limit_price?: number | null;
+          order_type: string;
+          quantity: number;
+          side: string;
+          symbol: string;
+          user_id: string;
+        };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      demo_positions: {
+        Row: {
+          avg_cost: number;
+          exchange: string;
+          quantity: number;
+          realized_pnl: number;
+          symbol: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          avg_cost: number;
+          exchange?: string;
+          quantity: number;
+          realized_pnl: number;
+          symbol: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          avg_cost?: number;
+          exchange?: string;
+          quantity?: number;
+          realized_pnl?: number;
+          symbol?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       brokerage_accounts: {
         Row: {
           account_id: string;

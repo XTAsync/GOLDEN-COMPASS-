@@ -179,7 +179,12 @@ function StockDetail() {
           />
         </div>
 
-        <DemoOrderPanel symbol={sym} price={quote?.price ?? null} currency={cur} />
+        <DemoOrderPanel
+          symbol={sym}
+          exchange={exchange}
+          price={quote?.price ?? null}
+          currency={cur}
+        />
 
         <div style={card}>
           <p className="tx-2" style={{ fontSize: 12, marginBottom: 12 }}>
