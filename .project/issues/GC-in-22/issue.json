@@ -2,7 +2,7 @@
   "id": "GC-in-22",
   "title": "[T31] Roadmap 6: demo order and portfolio persistence",
   "type": "task",
-  "status": "todo",
+  "status": "in-progress",
   "priority": "medium",
   "assignee": "jb.d.nika@gmail.com",
   "labels": [
@@ -11,5 +11,5 @@
   ],
   "parent": null,
   "created": "2026-11-28T18:17:25.576Z",
-  "updated": "2026-11-28T18:17:25.576Z"
+  "updated": "2026-12-02T05:11:09.008Z"
 }
